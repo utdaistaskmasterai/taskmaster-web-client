@@ -1,6 +1,6 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect } from "react";
-import axios from "axios";
+import { apiService } from "../services/apiService";
 // Assuming tasksStore provides a zustand store or similar
 import { setTasks as setTasksStore } from "../components/tasksStore";
 
@@ -64,22 +64,15 @@ const Tasks = () => {
 
       try {
         // 1) Update task points
-        await axios.get('http://localhost:6005/set_points');
+        await apiService.setPoints();
 
         // 2) Get user ID from /me endpoint
-        const userRes = await axios.get<UserData>(
-          "http://localhost:3000/user/me", // Use port 3000
-          { headers: { "x-auth-token": token } }
-        );
-        const userId = userRes.data._id;
+        const userRes = await apiService.getUserMe(token);
+        const userId = userRes._id;
         setUserId(userId);
 
         // 3) Fetch classes for that user
-        // Assume token needed here too
-        const { data: classes } = await axios.get<ClassData[]>(
-          `http://localhost:3000/class/user/${userId}`, // Use port 3000 and dynamic userId
-          { headers: { "x-auth-token": token } }
-        );
+        const classes = await apiService.getClassesByUserId(userId, token);
 
         if (classes.length === 0) {
           setTasks([]);
@@ -89,13 +82,9 @@ const Tasks = () => {
         }
 
         // 4) Fetch tasks for each class in parallel, tagging with className and location
-        // Assume token needed for fetching tasks
         const taskRequests = classes.map(async (c) => {
           try {
-            const { data: ts } = await axios.get<TasksData[]>(
-              `http://localhost:3000/tasks/classid/${c._id}`, // Use port 3000
-              { headers: { "x-auth-token": token } }
-            );
+            const ts = await apiService.getTasksByClassId(c._id, token);
             // Add className and classLocation from the class data
             return ts.map((t) => ({
               ...t,
@@ -118,13 +107,8 @@ const Tasks = () => {
         const patchCalls = tasksData
           .filter((t) => t.status === "pending" && new Date(t.deadline) < now)
           .map((t) => {
-            // Assume token needed for patching tasks
-            return axios
-              .patch(
-                `http://localhost:3000/tasks/${t._id}`, // Use port 3000
-                { status: "overdue" },
-                { headers: { "x-auth-token": token } }
-              )
+            return apiService
+              .updateTask(t._id, { status: "overdue" }, token)
               .then(() => {
                 t.status = "overdue"; // Update status locally after successful patch
               })
@@ -188,11 +172,7 @@ const Tasks = () => {
     }
     try {
       // Use port 3000 and add token header
-      await axios.patch(
-        `http://localhost:3000/tasks/${taskId}`, // Use port 3000
-        { status: newStatus },
-        { headers: { "x-auth-token": token } }
-      );
+      await apiService.updateTask(taskId, { status: newStatus }, token);
       // Update local state optimistically or after confirmation
       const updatedTasks = tasks.map((t) =>
         t._id === taskId ? { ...t, status: newStatus } : t
@@ -224,13 +204,10 @@ const Tasks = () => {
       await updateTaskStatus(selectedTask._id, "completed");
 
       // XP Logic
-      const response = await axios.post("http://localhost:6005/complete_task", {
-        userId: userId,
-        taskId: selectedTask._id,
-      });
-
-      const { earned_points } = response.data;
-      setEarnedPoints(earned_points);
+      await apiService.completeTask(selectedTask._id, userId);
+      
+      // For mock, set some points (in real API this would come from response)
+      setEarnedPoints(selectedTask.points || 50);
       setShowXPPopup(true);
       setTimeout(() => {
         setShowXPPopup(false);

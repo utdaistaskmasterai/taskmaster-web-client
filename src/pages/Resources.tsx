@@ -1,4 +1,4 @@
-import axios from "axios";
+import { apiService } from "../services/apiService";
 import { useEffect, useState } from "react";
 
 // Interfaces remain the same from the first snippet
@@ -52,52 +52,36 @@ const Resources = () => {
         }
 
         // 1) Fetch current user to get real userId
-        // Use port 3000 and add token header
-        const userRes = await axios.get<UserData>(
-          "http://localhost:3000/user/me",
-          {
-            headers: { "x-auth-token": token },
-          }
-        );
-        const userId = userRes.data._id;
+        const userRes = await apiService.getUserMe(token);
+        const userId = userRes._id;
 
         // 2) Fetch classes for that user
-        // Use port 3000, dynamic userId, and add token header
-        const classesRes = await axios.get<ClassData[]>(
-          `http://localhost:3000/class/user/${userId}`,
-          {
-            headers: { "x-auth-token": token },
-          }
-        );
-        setUserClasses(classesRes.data);
+        const classes = await apiService.getClassesByUserId(userId, token);
+        setUserClasses(classes);
 
         // If no classes found, no need to fetch resources
-        if (classesRes.data.length === 0) {
+        if (classes.length === 0) {
             setResources([]); // Ensure resources are empty
             setLoading(false); // Stop loading
             return; // Exit early
         }
 
         // 3) Fetch resources for each class in parallel
-        // Use port 3000 and add token header
-        const resourcesPromises = classesRes.data.map((cls) =>
-          axios.get<ResourceData[]>( // Assuming endpoint returns an array of resources per class
-            `http://localhost:3000/resources/class/${cls._id}`,
-            {
-              headers: { "x-auth-token": token },
-            }
-          )
+        const resourcesPromises = classes.map((cls) =>
+          apiService.getResourcesByClassId(cls._id, token)
           // Add individual catch blocks to handle errors for specific resource fetches gracefully
           .catch(err => {
               console.warn(`Failed to fetch resources for class ${cls.name} (${cls._id}):`, err.message);
-              // Return an empty data array so Promise.all doesn't fail completely
-              return { data: [] };
+              // Return an empty array so Promise.all doesn't fail completely
+              return [];
           })
         );
         const resourcesResults = await Promise.all(resourcesPromises);
 
-        // Flatten all results, ensuring we only process valid data arrays
-        const allResources = resourcesResults.flatMap((r) => (r && Array.isArray(r.data) ? r.data : []));
+        // Flatten all results - apiService returns ResourceData[] which has urls arrays
+        const allResources = resourcesResults.flatMap((r) => 
+          (r && Array.isArray(r) ? r.flatMap((resource) => resource.urls) : [])
+        );
         setResources(allResources);
 
       } catch (err: any) {

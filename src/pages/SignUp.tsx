@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import axios from "axios";
+import { apiService } from "../services/apiService";
 import * as z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FieldValues, useForm } from "react-hook-form";
@@ -35,17 +35,22 @@ function Signup() {
   const onSubmit = async (data: FieldValues) => {
     try {
       console.log(data);
-      const response = await axios.post("http://localhost:3000/user", data, {
-        headers: { "Content-Type": "application/json" },
+      const token = await apiService.signup({
+        email: data.email,
+        password: data.password,
+        name: data.name,
+        firstName: data.firstName,
+        lastName: data.lastName,
+        username: data.username,
       });
-      const token = response.data;
       if (token) {
         localStorage.setItem("token", token);
         navigate("/dashboard");
       } else {
         console.error("No token received from the server.");
+        setFormError(true);
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error("Error submitting form: ", error);
       setFormError(true);
     }

@@ -6,7 +6,7 @@ import FriendCard from "../components/FriendCard";
 import FriendDetailsPanel from "../components/FriendDetailsPanel";
 import FriendInfoOverlay from "../components/FriendInfoOverlay";
 import { useUser } from "../context/UserContext";
-import axios from "axios";
+import { apiService } from "../services/apiService";
 
 interface PersonalityProfile {
   personality: number;
@@ -76,15 +76,11 @@ const getMatchedFriends = async (): Promise<string[]> => {
   const token = localStorage.getItem("token");
 
   try {
-    const userResp = await axios.get<UserData>("http://localhost:3000/user/me", {
-      headers: { "x-auth-token": token }
-    });
+    const userResp = await apiService.getUserMe(token);
 
-    const response = await axios.post("http://localhost:6005/match", {
-      userId: userResp.data._id
-    });
+    const response = await apiService.matchFriends(userResp._id);
 
-    const users = response.data.users;
+    const users = response.users;
 
     if (Array.isArray(users)) {
       return users.map((u) => String(u));

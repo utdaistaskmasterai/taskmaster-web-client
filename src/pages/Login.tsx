@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import axios from "axios";
+import { apiService } from "../services/apiService";
 import * as z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FieldValues, useForm } from "react-hook-form";
@@ -24,25 +24,38 @@ function Login() {
   });
   const [setInvalidPass, setSetInvalidPass] = useState(false);
 
+  // Temporary bypass function for development
+  const handleBypassAuth = () => {
+    // Set a dummy token
+    localStorage.setItem("token", "dev-bypass-token");
+    
+    // Set dummy user data
+    const dummyUser = {
+      _id: "dev-user-id",
+      name: "Dev User",
+      email: "dev@example.com",
+      username: "devuser"
+    };
+    localStorage.setItem("userData", JSON.stringify(dummyUser));
+    
+    // Navigate to dashboard
+    navigate("/dashboard");
+  };
+
   const onSubmit = async (data: FieldValues) => {
-    await axios
-      .post("http://localhost:3000/auth", data)
-      .then((response) => {
-        const token = response.data;
-        if (token) {
-          localStorage.setItem("token", token);
-          navigate("/dashboard");
-        } else {
-          console.error("No token received from server");
-        }
-      })
-      .catch((error) => {
-        console.error(
-          "Login error: ",
-          error.response?.data?.message || error.message
-        );
+    try {
+      const token = await apiService.login(data.email, data.password);
+      if (token) {
+        localStorage.setItem("token", token);
+        navigate("/dashboard");
+      } else {
+        console.error("No token received from server");
         setSetInvalidPass(true);
-      });
+      }
+    } catch (error: any) {
+      console.error("Login error: ", error.message || error);
+      setSetInvalidPass(true);
+    }
   };
 
   return (
@@ -163,6 +176,18 @@ function Login() {
               className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-2 rounded-md hover:from-blue-700 hover:to-purple-700 transition duration-300 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-opacity-50"
             >
               Sign In
+            </motion.button>
+
+            {/* Temporary Dev Bypass Button */}
+            <motion.button
+              type="button"
+              onClick={handleBypassAuth}
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.5, delay: 0.7 }}
+              className="w-full bg-gradient-to-r from-orange-500 to-red-500 text-white py-2 rounded-md hover:from-orange-600 hover:to-red-600 transition duration-300 ease-in-out focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-opacity-50 mt-2 text-sm"
+            >
+              🔓 Dev Bypass (Temporary)
             </motion.button>
 
             <motion.div

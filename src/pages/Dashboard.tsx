@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useState, useEffect } from "react"; // Added imports
-import axios from "axios"; // Added import
+import { apiService } from "../services/apiService"; // Added import
 
 // --- Interfaces (Define data structures) ---
 interface UserData {
@@ -103,19 +103,13 @@ const Dashboard = () => {
 
       try {
         // 1. Fetch User Data
-        const userRes = await axios.get<UserData>(
-          "http://localhost:3000/user/me",
-          { headers: { "x-auth-token": token } }
-        );
-        setUserData(userRes.data);
-        const userId = userRes.data._id;
+        const userRes = await apiService.getUserMe(token);
+        setUserData(userRes);
+        const userId = userRes._id;
 
         // 2. Fetch Classes
-        const classesRes = await axios.get<ClassData[]>(
-          `http://localhost:3000/class/user/${userId}`,
-          { headers: { "x-auth-token": token } }
-        );
-        setUserClasses(classesRes.data);
+        const classes = await apiService.getClassesByUserId(userId, token);
+        setUserClasses(classes);
 
         const generated = Array.from({ length: 3 }, (_, i) =>
           generateRandomFriend(i.toString())
@@ -123,16 +117,13 @@ const Dashboard = () => {
         setDummyFriends(generated);
 
         // 3. Fetch Resources & Tasks in Parallel (only if classes exist)
-        if (classesRes.data.length > 0) {
-          const classIds = classesRes.data.map((c) => c._id);
+        if (classes.length > 0) {
+          const classIds = classes.map((c) => c._id);
 
           const resourcePromises = classIds.map((id) =>
-            axios
-              .get<ResourceData[]>(
-                `http://localhost:3000/resources/class/${id}`,
-                { headers: { "x-auth-token": token } }
-              )
-              .then((res) => res.data.flatMap((r) => r.urls)) // Extract URLs directly
+            apiService
+              .getResourcesByClassId(id, token)
+              .then((resources) => resources.flatMap((r) => r.urls)) // Extract URLs directly
               .catch((err) => {
                 console.warn(
                   `Failed fetching resources for class ${id}:`,
@@ -150,17 +141,14 @@ const Dashboard = () => {
           // );
           // setFriends(friendsRes.data);
 
-          const taskPromises = classesRes.data.map(
+          const taskPromises = classes.map(
             (
               c // Use full class data here
             ) =>
-              axios
-                .get<TasksData[]>(
-                  `http://localhost:3000/tasks/classid/${c._id}`,
-                  { headers: { "x-auth-token": token } }
-                )
-                .then((res) =>
-                  res.data.map((t) => ({ ...t, className: c.name }))
+              apiService
+                .getTasksByClassId(c._id, token)
+                .then((tasks) =>
+                  tasks.map((t) => ({ ...t, className: c.name }))
                 ) // Add class name
                 .catch((err) => {
                   console.warn(

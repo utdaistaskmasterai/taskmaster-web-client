@@ -3,7 +3,7 @@ import { useTheme, Theme } from "../context/ThemeContext"; // Import useTheme an
 import { useUser } from "../context/UserContext"; // Import useUser
 import { motion } from "framer-motion"; // Uncomment if Framer Motion is installed
 import { PersonalityData } from "../context/UserContext"; // Import PersonalityData type
-import axios from "axios";
+import { apiService } from "../services/apiService";
 
 // Import existing components or comment out if they don't exist
 // import ProfileSettings from '../settings_pages/ProfileSettings';
@@ -105,43 +105,40 @@ const Settings = () => {
   // Update local form state if user context changes (e.g., after login)
   useEffect(() => {
     const setUserData = async () => {
-      const userResp = await axios.get<UserData>(
-        "http://localhost:3000/user/me", // Use port 3000
-        { headers: { "x-auth-token": token } }
-      );
+      const userResp = await apiService.getUserMe(token);
 
       if (user) {
         setFormData({
-          username: userResp.data.userName,
-          email: userResp.data.email,
+          username: (userResp as any).userName || userResp.username || "",
+          email: userResp.email || "",
         });
 
         // setProfilePreview(user.profileImageUrl);
       }
       // Update local personality form if context changes
-      if (userResp.data.preferences) {
-        const personalitySet = userResp.data.preferences.personality * 100;
+      if (userResp.preferences) {
+        const personalitySet = userResp.preferences.personality * 100;
         let preferredTimeSet = null;
         let inPersonSet = null;
         let privateSpaceSet = null;
 
-        if (userResp.data.preferences.time === 1) {
+        if (userResp.preferences?.time === 1) {
           preferredTimeSet = "Morning";
-        } else if (userResp.data.preferences.time === 2) {
+        } else if (userResp.preferences?.time === 2) {
           preferredTimeSet = "Afternoon";
-        } else if (userResp.data.preferences.time === 3) {
+        } else if (userResp.preferences?.time === 3) {
           preferredTimeSet = "Evening";
         }
 
-        if (userResp.data.preferences.inPerson === 1) {
+        if (userResp.preferences?.inPerson === 1) {
           inPersonSet = "In Person";
 
-          if (userResp.data.preferences.privateSpace === 0) {
+          if (userResp.preferences.privateSpace === 0) {
             privateSpaceSet = "Private";
           } else {
             privateSpaceSet = "Public";
           }
-        } else if (userResp.data.preferences.inPerson === 0) {
+        } else if (userResp.preferences?.inPerson === 0) {
           inPersonSet = "Virtual";
           privateSpaceSet = null;
         }
@@ -229,26 +226,19 @@ const Settings = () => {
       preferredSpace = 0;
     }
 
-    const userResp = await axios.get<UserData>(
-      "http://localhost:3000/user/me", // Use port 3000
-      { headers: { "x-auth-token": token } }
-    );
+    const userResp = await apiService.getUserMe(token);
 
-    const preferencesSend = {
-      userId: userResp.data._id,
+    const preferences = {
       personality: personalityForm.introversionExtroversion / 100,
-      preferred_time: preferredTime,
-      in_person: interactionType,
-      private_space: preferredSpace,
+      inPerson: interactionType,
+      privateSpace: preferredSpace,
+      time: preferredTime,
     };
 
     try {
-      await axios.post("http://localhost:6005/set", preferencesSend)
-        .then((response) => {
-          setShowPersonalityConfirmation(true); // Show confirmation
-          console.log(response);
-          setTimeout(() => setShowPersonalityConfirmation(false), 3000);
-        });
+      await apiService.setPreferences(preferences);
+      setShowPersonalityConfirmation(true); // Show confirmation
+      setTimeout(() => setShowPersonalityConfirmation(false), 3000);
     } catch (err) {
       console.error(err);
     }

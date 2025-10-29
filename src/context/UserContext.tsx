@@ -1,4 +1,4 @@
-import axios from "axios";
+import { apiService } from "../services/apiService";
 import React, {
   createContext,
   useState,
@@ -81,13 +81,11 @@ export const UserProvider: React.FC<{ children: ReactNode }> = ({
     const token = localStorage.getItem("token");
     if (token) {
       setIsLoadingUser(true);
-      axios
-        .get<UserData>("http://localhost:3000/user/me", { // Expect UserData structure directly
-          headers: { "x-auth-token": token },
-        })
-        .then((userRes) => {
-          const fetchedUserData = userRes.data;
-
+      
+      // Use API service (handles both mock and real API)
+      apiService
+        .getUserMe(token)
+        .then((fetchedUserData) => {
           // --- Refine fetched data (optional, e.g., ensure email exists) ---
           const refinedUserData: UserData = {
             ...fetchedUserData,

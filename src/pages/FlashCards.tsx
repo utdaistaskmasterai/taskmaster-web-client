@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react"; // Added React import for clarity
-import axios from "axios";
+import { apiService } from "../services/apiService";
 import { motion } from "framer-motion";
 
 // Interfaces (Original + UserData)
@@ -71,18 +71,12 @@ const FlashCards: React.FC = () => {
 
       try {
         // 1) Get user ID
-        const userRes = await axios.get<UserData>(
-          "http://localhost:3000/user/me", // Use port 3000
-          { headers: { "x-auth-token": token } }
-        );
-        const userId = userRes.data._id;
+        const userRes = await apiService.getUserMe(token);
+        const userId = userRes._id;
 
         // 2) Fetch classes for that user
-        const res = await axios.get<ClassData[]>(
-          `http://localhost:3000/class/user/${userId}`, // Use port 3000 and dynamic userId
-          { headers: { "x-auth-token": token } } // Assuming token needed here too
-        );
-        setClasses(res.data);
+        const classes = await apiService.getClassesByUserId(userId, token);
+        setClasses(classes);
       } catch (err: any) {
         console.error("Error fetching classes:", err);
         const message = err.response?.data?.message || err.message || "Failed to fetch classes.";
@@ -105,12 +99,8 @@ const FlashCards: React.FC = () => {
     setIsFlipped(false); // Reset flip state
 
     try {
-      // Note: Assuming no token needed for this endpoint based on second snippet
-      // If token is required, add: { headers: { "x-auth-token": token } } as second arg
-      const res = await axios.get<FlashcardsData[]>(
-        `http://localhost:3000/cards/class/${classId}` // Use port 3000
-      );
-      setFlashcards(res.data || []); // Ensure flashcards is an array
+      const flashcards = await apiService.getFlashcardsByClassId(classId, token);
+      setFlashcards(flashcards || []); // Ensure flashcards is an array
       // Reset states relevant to displaying cards
       setCurrentCardIndex(0);
       setIsFlipped(false);
@@ -132,9 +122,7 @@ const FlashCards: React.FC = () => {
     setError(null);
     setShowGeneratePopup(false); // Close popup immediately
     try {
-        // Note: Assuming no token needed based on second snippet. Add if required.
-        // If token is needed: headers: { "x-auth-token": token }
-        await axios.post(`http://localhost:3000/cards/${classId}`); // Use port 3000
+        await apiService.generateFlashcards(classId, token);
         console.log("Flashcard generation started successfully");
         // Provide feedback that generation is in progress
         setError("Flashcard generation initiated. Please wait a few minutes and refresh or re-select the class.");

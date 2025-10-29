@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import axios from "axios";
+import { apiService } from "../services/apiService";
 import AnimatedBackground from "../components/AnimatedBackground";
 import { useUser } from "../context/UserContext";
 import { useTheme } from "../context/ThemeContext";
@@ -32,11 +32,7 @@ const Profile = () => {
       if (!token) return;
 
       try {
-        const res = await axios.get("http://localhost:3000/user/me", {
-          headers: { "x-auth-token": token },
-        });
-
-        const userData = res.data;
+        const userData = await apiService.getUserMe(token);
         setUserState(userData);
 
         if (userData.profileImageUrl) {
