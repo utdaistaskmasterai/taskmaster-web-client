@@ -1,8 +1,11 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useState, useEffect } from "react";
 import { apiService } from "../services/apiService";
-// Assuming tasksStore provides a zustand store or similar
 import { setTasks as setTasksStore } from "../components/tasksStore";
+import { PageContainer } from "../components/ui/PageContainer";
+import { Button } from "../components/ui/Button";
+import { TaskCard } from "../components/ui/TaskCard";
+import { theme, getStatusColor } from "../constants/theme";
 
 // Interfaces remain the same from the first snippet
 export interface TasksData {
@@ -141,13 +144,10 @@ const Tasks = () => {
       } catch (err: unknown) {
         // Handle errors from user/class fetch or major issues
         let message = "An unexpected error occurred.";
-        if (axios.isAxiosError(err)) {
-          message =
-            err.response?.data?.message ||
-            err.message ||
-            "Failed to load tasks.";
-        } else if (err instanceof Error) {
-          message = err.message;
+        if (err instanceof Error) {
+          message = err.message || "Failed to load tasks.";
+        } else if (typeof err === 'object' && err !== null && 'message' in err) {
+          message = String((err as any).message) || "Failed to load tasks.";
         }
         setError(message);
         console.error("Error in fetchTaskData:", err);
@@ -182,13 +182,10 @@ const Tasks = () => {
       setError(null); // Clear previous errors on success
     } catch (err: unknown) {
       let message = "An unexpected error occurred while updating task.";
-      if (axios.isAxiosError(err)) {
-        message =
-          err.response?.data?.message ||
-          err.message ||
-          "Failed to update task.";
-      } else if (err instanceof Error) {
-        message = err.message;
+      if (err instanceof Error) {
+        message = err.message || "Failed to update task.";
+      } else if (typeof err === 'object' && err !== null && 'message' in err) {
+        message = String((err as any).message) || "Failed to update task.";
       }
       setError(message);
       console.error(`Error updating task ${taskId}:`, err);
@@ -252,39 +249,61 @@ const Tasks = () => {
 
   // --- Original JSX Structure and Styling (Unaltered) ---
 
-  // Loading state - Original Styling
+  // Loading state
   if (loading)
     return (
-      <div className="flex items-center justify-center h-screen">
-        {/* Original spinner */}
-        <div className="animate-spin rounded-full h-8 w-8 border-4 border-primary border-t-transparent"></div>
-      </div>
+      <PageContainer>
+        <div className="flex items-center justify-center h-screen">
+          <div 
+            className="animate-spin rounded-full h-8 w-8 border-4 border-t-transparent"
+            style={{ 
+              borderColor: theme.colors.accentPrimary,
+              borderTopColor: "transparent"
+            }}
+          />
+        </div>
+      </PageContainer>
     );
 
-  // Error state - Original Styling (shows critical load errors)
+  // Error state
   if (error && tasks.length === 0 && !loading)
-    // Show full page error only on critical initial load failure
-    return <div className="text-center text-destructive p-6">{error}</div>;
+    return (
+      <PageContainer>
+        <div className="text-center p-6" style={{ color: theme.colors.error }}>
+          {error}
+        </div>
+      </PageContainer>
+    );
 
-  // Main component return - Original structure & styling
+  // Main component return
   return (
-    <div className="relative min-h-screen w-full text-gray-900 dark:text-darkText transition">
-      <div className="relative z-10 p-6 max-w-7xl mx-auto">
+    <PageContainer className="relative">
+      <div className="relative z-10">
         {/* Display non-critical errors */}
         {error && (
-          <div className="p-3 mb-4 bg-destructive/10 text-destructive rounded-md border border-destructive/30">
+          <div 
+            className="p-3 mb-4 rounded-md"
+            style={{ 
+              backgroundColor: `rgba(239, 68, 68, 0.1)`,
+              color: theme.colors.error,
+              border: `1px solid rgba(239, 68, 68, 0.3)`
+            }}
+          >
             {error}
           </div>
         )}
 
-        <div className="w-full space-y-6">
-          {/* Header and Filter - Original Structure & Styling */}
-          <div className="flex flex-col md:flex-row md:items-center justify-between mb-4 gap-4">
-            <h1 className="text-2xl font-bold text-emphasis">Tasks</h1>
+        <div className="w-full space-y-5">
+          {/* Header and Filter - Compact spacing */}
+          <div className="flex flex-col md:flex-row md:items-center justify-between mb-3 gap-4">
+            <h1 className="text-2xl font-bold" style={{ color: theme.colors.textPrimary }}>
+              Tasks
+            </h1>
             <div className="flex items-center gap-3">
               <label
                 htmlFor="filter"
-                className="text-sm font-medium text-foreground whitespace-nowrap"
+                className="text-sm font-medium whitespace-nowrap"
+                style={{ color: theme.colors.textPrimary }}
               >
                 Filter by Status:
               </label>
@@ -292,7 +311,21 @@ const Tasks = () => {
                 id="filter"
                 value={filterStatus}
                 onChange={(e) => setFilterStatus(e.target.value)}
-                className="px-3 py-1 rounded-md border border-input bg-input text-foreground focus:outline-none focus:ring-2 focus:ring-ring appearance-none"
+                className="px-3 py-1 rounded-lg border appearance-none transition-colors"
+                style={{
+                  borderColor: theme.colors.border,
+                  backgroundColor: "#FFFFFF",
+                  color: theme.colors.textPrimary,
+                }}
+                onFocus={(e) => {
+                  e.currentTarget.style.borderColor = theme.colors.accentPrimary;
+                  e.currentTarget.style.outline = "none";
+                  e.currentTarget.style.boxShadow = `0 0 0 2px rgba(107, 107, 255, 0.2)`;
+                }}
+                onBlur={(e) => {
+                  e.currentTarget.style.borderColor = theme.colors.border;
+                  e.currentTarget.style.boxShadow = "none";
+                }}
               >
                 <option value="all">All ({tasks.length})</option>
                 <option value="pending">
@@ -309,72 +342,23 @@ const Tasks = () => {
             </div>
           </div>
 
-          {/* Task Grid - Original Structure & Styling */}
+          {/* Task Grid */}
           {filteredTasks.length === 0 ? (
-            <p className="text-muted-foreground py-10 text-center">
+            <p className="py-10 text-center" style={{ color: theme.colors.textSecondary }}>
               {tasks.length === 0
                 ? "No tasks found. Upload a syllabus to potentially add tasks."
                 : "No tasks match the selected filter."}
             </p>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pb-12">
-              {filteredTasks.map((task, i) => {
-                const due = new Date(task.deadline);
-                // Determine border color based on status - Original Logic & Styling
-                const statusBorderClass =
-                  task.status === "completed"
-                    ? "border-green-500 dark:border-green-400"
-                    : task.status === "overdue"
-                    ? "border-destructive dark:border-red-500"
-                    : "border-primary dark:border-blue-400"; // Assuming primary maps to pending
-
-                return (
-                  // Card with motion - Original Styling & Animation
-                  <motion.div
-                    key={task._id}
-                    layout // Added layout prop for smoother transitions if list changes
-                    className={`bg-card text-card-foreground rounded-lg shadow-md p-4 hover:shadow-lg transition duration-300 cursor-pointer border-l-4 ${statusBorderClass}`}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }} // Added exit animation
-                    transition={{ duration: 0.3, delay: i * 0.05 }} // Adjusted delay
-                    onClick={() => setSelectedTask(task)}
-                  >
-                    <h3 className="text-md font-medium text-foreground mb-1">
-                      {task.title}
-                    </h3>
-                    <p className="text-sm text-muted-foreground">
-                      {/* Display className added during fetch */}
-                      <strong>Class:</strong> {task.className || "N/A"}
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      <strong>Topic:</strong> {task.topic || "General"}
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      <strong>Deadline:</strong>{" "}
-                      {due.toLocaleString([], {
-                        dateStyle: "short",
-                        timeStyle: "short",
-                      })}
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      <strong>Status:</strong> {statusLabel(task.status)}
-                    </p>
-                    {/* Conditionally render points */}
-                    {task.points != null && (
-                      <p className="text-sm text-muted-foreground">
-                        <strong>Points:</strong> {task.points}
-                      </p>
-                    )}
-                    {/* Conditionally render textbook */}
-                    {task.textbook && (
-                      <p className="text-sm text-muted-foreground">
-                        <strong>Textbook:</strong> {task.textbook}
-                      </p>
-                    )}
-                  </motion.div>
-                );
-              })}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pb-10">
+              {filteredTasks.map((task, i) => (
+                <TaskCard
+                  key={task._id}
+                  task={task}
+                  index={i}
+                  onClick={() => setSelectedTask(task)}
+                />
+              ))}
             </div>
           )}
         </div>
@@ -388,52 +372,56 @@ const Tasks = () => {
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.9 }}
-            className="bg-card text-foreground rounded-lg p-6 w-full max-w-sm shadow-lg border border-border"
+            className="rounded-lg p-6 w-full max-w-sm border"
+            style={{
+              backgroundColor: "#FFFFFF",
+              borderColor: theme.colors.border,
+              borderRadius: theme.borderRadius.card,
+              boxShadow: theme.shadows.modal,
+            }}
           >
-            <h2 className="text-lg font-bold mb-4 text-emphasis">
+            <h2 className="text-lg font-bold mb-4" style={{ color: theme.colors.textPrimary }}>
               Update Task Status
             </h2>
-            <p className="mb-2 text-muted-foreground">
-              <strong>Task:</strong>{" "}
-              <span className="text-foreground">{selectedTask.title}</span>
+            <p className="mb-2" style={{ color: theme.colors.textSecondary }}>
+              <strong style={{ color: theme.colors.textPrimary }}>Task:</strong>{" "}
+              <span style={{ color: theme.colors.textPrimary }}>{selectedTask.title}</span>
             </p>
-            <p className="mb-4 text-muted-foreground">
-              <strong>Class:</strong>{" "}
-              <span className="text-foreground">
+            <p className="mb-4" style={{ color: theme.colors.textSecondary }}>
+              <strong style={{ color: theme.colors.textPrimary }}>Class:</strong>{" "}
+              <span style={{ color: theme.colors.textPrimary }}>
                 {selectedTask.className || "N/A"}
               </span>
             </p>
             <div className="space-y-2">
-              {/* Complete Button - Original Styling */}
-              <button
-                className="w-full bg-primary text-primary-foreground py-2 rounded hover:bg-primary/90 transition disabled:opacity-60"
+              <Button
+                variant="primary"
+                className="w-full"
                 onClick={handleComplete}
-                disabled={selectedTask.status === "completed"} // Disable if already completed
+                disabled={selectedTask.status === "completed"}
               >
                 Mark as Completed
-              </button>
-              {/* Pending/Overdue Button - Original Styling */}
-              <button
-                className="w-full bg-secondary text-secondary-foreground py-2 rounded hover:bg-secondary/90 transition disabled:opacity-60"
+              </Button>
+              <Button
+                variant="secondary"
+                className="w-full"
                 onClick={handlePending}
-                // Disable if already pending or overdue
                 disabled={
                   selectedTask.status === "pending" ||
                   selectedTask.status === "overdue"
                 }
               >
-                {/* Adjust label based on deadline */}
                 {new Date(selectedTask.deadline) < new Date()
                   ? "Mark as Overdue"
                   : "Mark as Pending"}
-              </button>
-              {/* Cancel Button - Original Styling */}
-              <button
-                className="w-full bg-muted text-muted-foreground py-2 rounded hover:bg-accent hover:text-accent-foreground transition"
+              </Button>
+              <Button
+                variant="outline"
+                className="w-full"
                 onClick={() => setSelectedTask(null)}
               >
                 Cancel
-              </button>
+              </Button>
             </div>
           </motion.div>
         </div>
@@ -452,7 +440,7 @@ const Tasks = () => {
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </PageContainer>
   );
 };
 

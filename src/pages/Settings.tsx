@@ -775,23 +775,34 @@ const Settings = () => {
   // console.log('Settings component re-rendered. Active tab:', activeTab);
 
   return (
-    // Use theme variables for main container styles
-    <div className="min-h-screen bg-background p-6 font-sans text-foreground">
-      <h1 className="text-3xl font-bold text-emphasis mb-6">Settings</h1>
-      {/* Main container with theme-aware card styles & soft shadow */}
-      <div className="bg-card text-card-foreground rounded-lg shadow-soft flex border border-border">
-        {/* Left Sidebar - Use theme variables */}
-        <div className="w-1/4 border-r border-border p-6">
+    // Clean modern background
+    <div className="min-h-screen p-6 font-sans" style={{ backgroundColor: "#F3F4FB" }}>
+      <h1 className="text-3xl font-bold mb-6" style={{ color: "#2B2D33" }}>Settings</h1>
+      {/* Main container with clean card styles */}
+      <div className="rounded-lg flex border" style={{ backgroundColor: "rgba(255, 255, 255, 0.95)", borderColor: "#E3E4EC", borderRadius: "8px", boxShadow: "0px 2px 6px rgba(0, 0, 0, 0.06)" }}>
+        {/* Left Sidebar - Clean neutral */}
+        <div className="w-1/4 border-r p-6" style={{ borderColor: "#E3E4EC" }}>
           <nav className="space-y-2">
             {tabs.map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`w-full text-left px-4 py-2 rounded-md transition duration-300 text-sm font-medium
-                  ${activeTab === tab
-                    ? "bg-primary text-primary-foreground" // Active tab style using theme vars
-                    : "text-muted-foreground hover:bg-accent hover:text-accent-foreground" // Inactive tab style using theme vars
-                  }`}
+                className={`w-full text-left px-4 py-2 rounded-lg transition duration-300 text-sm font-medium
+                  ${activeTab === tab ? "" : ""}`}
+                style={{
+                  backgroundColor: activeTab === tab ? "#E8EAFF" : "transparent",
+                  color: activeTab === tab ? "#6B6BFF" : "#6C7080",
+                }}
+                onMouseEnter={(e) => {
+                  if (activeTab !== tab) {
+                    e.currentTarget.style.backgroundColor = "#F5F6FA";
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (activeTab !== tab) {
+                    e.currentTarget.style.backgroundColor = "transparent";
+                  }
+                }}
               >
                 {tab}
               </button>

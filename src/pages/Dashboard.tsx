@@ -1,7 +1,10 @@
 import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
-import { useState, useEffect } from "react"; // Added imports
-import { apiService } from "../services/apiService"; // Added import
+import { useState, useEffect } from "react";
+import { apiService } from "../services/apiService";
+import { Card } from "../components/ui/Card";
+import { Chip } from "../components/ui/Chip";
+import { PageContainer } from "../components/ui/PageContainer";
+import { theme } from "../constants/theme";
 
 // --- Interfaces (Define data structures) ---
 interface UserData {
@@ -204,14 +207,8 @@ const Dashboard = () => {
     fetchDashboardData();
   }, [token]);
 
-  // --- Framer Motion Variants (Keep Original) ---
-  const fadeVariant = {
-    hidden: { opacity: 0, scale: 0.95, y: 20 },
-    visible: { opacity: 1, scale: 1, y: 0, transition: { duration: 0.6 } },
-  };
-
-  // --- Reusable Card Component (Keep Original Styling, adjust theme names if needed) ---
-  const Card = ({
+  // --- Dashboard Card Component (extends base Card) ---
+  const DashboardCard = ({
     title,
     link,
     children,
@@ -222,23 +219,13 @@ const Dashboard = () => {
     children: React.ReactNode;
     className?: string;
   }) => (
-    <motion.div
-      variants={fadeVariant}
-      initial="hidden"
-      animate="visible"
+    <Card
+      title={title}
       onClick={() => navigate(link)}
-      // Original styling from the target snippet
-      className={`cursor-pointer bg-white/90 dark:bg-[#2a2633] text-gray-800 dark:text-gray-100 rounded-2xl shadow-lg hover:shadow-xl p-6 transition duration-300 ${className}`}
+      className={className}
     >
-      {/* Original styling */}
-      <h2 className="text-xl font-bold mb-3 text-purple-700 dark:text-lavenderAccent">
-        {title}
-      </h2>
-      {/* Original styling */}
-      <div className="space-y-2 text-gray-800 dark:text-gray-300 text-sm">
-        {children}
-      </div>
-    </motion.div>
+      {children}
+    </Card>
   );
 
   // --- Helper to format resource URL ---
@@ -259,37 +246,45 @@ const Dashboard = () => {
   // --- Loading State ---
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-screen">
-        {/* Use a theme-consistent spinner */}
-        <div className="animate-spin rounded-full h-10 w-10 border-4 border-purple-300 dark:border-lavenderAccent border-t-transparent"></div>
-      </div>
+      <PageContainer>
+        <div className="flex items-center justify-center h-screen">
+          <div 
+            className="animate-spin rounded-full h-10 w-10 border-4 border-t-transparent"
+            style={{ 
+              borderColor: theme.colors.accentPrimary,
+              borderTopColor: "transparent"
+            }}
+          />
+        </div>
+      </PageContainer>
     );
   }
 
   // --- Error State ---
   if (error) {
     return (
-      <div className="flex items-center justify-center h-screen text-center text-red-500 dark:text-red-400 p-6">
-        Error: {error}
-      </div>
+      <PageContainer>
+        <div className="flex items-center justify-center h-screen text-center p-6" style={{ color: theme.colors.error }}>
+          Error: {error}
+        </div>
+      </PageContainer>
     );
   }
 
   // --- Main Render ---
   return (
-    // Original outer div styling
-    <div className="relative min-h-screen w-full text-gray-900 dark:text-white px-6 py-10 overflow-hidden">
-      {/* Optional: Add background component if used */}
-      {/* <AnimatedBackground /> */}
-
-      {/* Original Grid Layout */}
-      <div className="relative z-10 w-full max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-6 gap-6 pb-10">
-        {/* User Profile Card - Updated with fetched data */}
-        <Card title="User Profile" link="/profile" className="md:col-span-2">
-          {/* Original inner styling */}
-          <div className="bg-violet-50 dark:bg-[#3a314c] p-3 rounded-lg">
-            {/* Use fetched user data */}
-            <p className="font-medium">
+    <PageContainer className="overflow-hidden">
+      <div className="relative z-10 grid grid-cols-1 md:grid-cols-6 gap-4 pb-8">
+        {/* User Profile Card */}
+        <DashboardCard title="User Profile" link="/profile" className="md:col-span-2">
+          <div 
+            className="p-3 rounded-lg"
+            style={{ 
+              backgroundColor: theme.colors.surfaceMuted, 
+              border: `1px solid ${theme.colors.border}` 
+            }}
+          >
+            <p className="font-medium" style={{ color: theme.colors.textPrimary }}>
               {userData?.name ||
                 `${userData?.firstName || ""} ${
                   userData?.lastName || ""
@@ -297,40 +292,47 @@ const Dashboard = () => {
                 userData?.username ||
                 "Username"}
             </p>
-            <p className="text-xs text-gray-500 dark:text-gray-400">
+            <p className="text-xs" style={{ color: theme.colors.textSecondary }}>
               {userData?.email || "email@example.com"}
             </p>
           </div>
-        </Card>
+        </DashboardCard>
 
-        {/* Friends Card - Kept Hardcoded */}
-        <Card title="Friends" link="/friends" className="md:col-span-2">
+        {/* Friends Card */}
+        <DashboardCard title="Friends" link="/friends" className="md:col-span-2">
           <div className="space-y-2">
             {dummyFriends.length > 0 ? (
               dummyFriends.map((friend) => (
                 <div
                   key={friend.id}
-                  className="flex justify-between items-center bg-muted px-3 py-2 rounded-md"
+                  className="flex justify-between items-center px-3 py-2 rounded-md"
+                  style={{ 
+                    backgroundColor: theme.colors.surfaceMuted, 
+                    border: `1px solid ${theme.colors.border}` 
+                  }}
                 >
-                  <div className="text-sm font-medium">{friend.username}</div>
+                  <div className="text-sm font-medium" style={{ color: theme.colors.textPrimary }}>
+                    {friend.username}
+                  </div>
                   <div
-                    className={`w-2.5 h-2.5 rounded-full ${
-                      friend.isOnline ? "bg-green-500" : "bg-gray-400"
-                    }`}
+                    className="w-2.5 h-2.5 rounded-full"
+                    style={{ 
+                      backgroundColor: friend.isOnline ? theme.colors.success : "#9ca3af" 
+                    }}
                     title={friend.isOnline ? "Online" : "Offline"}
                   />
                 </div>
               ))
             ) : (
-              <p className="text-sm text-gray-400 dark:text-gray-500">
+              <p className="text-sm" style={{ color: theme.colors.textSecondary }}>
                 No friends yet.
               </p>
             )}
           </div>
-        </Card>
+        </DashboardCard>
 
-        {/* Resources Card - Updated with fetched data */}
-        <Card title="Resources" link="/resources" className="md:col-span-2">
+        {/* Resources Card */}
+        <DashboardCard title="Resources" link="/resources" className="md:col-span-2">
           <div className="grid gap-1">
             {dashboardResources.length > 0 ? (
               dashboardResources.map((url, index) => (
@@ -339,8 +341,15 @@ const Dashboard = () => {
                   href={url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 hover:text-purple-600 dark:hover:text-lavenderAccent truncate"
-                  title={url} // Show full URL on hover
+                  className="flex items-center gap-1.5 truncate transition-colors"
+                  style={{ color: theme.colors.textSecondary }}
+                  onMouseEnter={(e) => {
+                    e.currentTarget.style.color = theme.colors.accentPrimary;
+                  }}
+                  onMouseLeave={(e) => {
+                    e.currentTarget.style.color = theme.colors.textSecondary;
+                  }}
+                  title={url}
                 >
                   {/* Link Icon */}
                   <svg
@@ -361,70 +370,70 @@ const Dashboard = () => {
                 </a>
               ))
             ) : (
-              <p className="text-gray-400 dark:text-gray-500">
+              <p style={{ color: theme.colors.textSecondary }}>
                 No recent resources found.
               </p>
             )}
           </div>
-        </Card>
+        </DashboardCard>
 
-        {/* Classes Card - Updated with fetched data */}
-        <Card title="Classes" link="/classes" className="md:col-span-4">
+        {/* Classes Card */}
+        <DashboardCard title="Classes" link="/classes" className="md:col-span-4">
           <div className="flex flex-wrap gap-2">
-            {" "}
-            {/* Adjusted gap */}
             {userClasses.length > 0 ? (
-              userClasses.slice(0, 8).map(
-                (
-                  cls // Show limited number on dashboard
-                ) => (
-                  <span
-                    key={cls._id}
-                    // Original styling
-                    className="bg-purple-100 dark:bg-[#5b4e71] text-purple-700 dark:text-white px-3 py-1 rounded-full text-xs font-semibold"
-                  >
-                    {cls.name}
-                  </span>
-                )
-              )
+              userClasses.slice(0, 8).map((cls) => (
+                <Chip key={cls._id}>
+                  {cls.name}
+                </Chip>
+              ))
             ) : (
-              <p className="text-gray-400 dark:text-gray-500">
+              <p style={{ color: theme.colors.textSecondary }}>
                 No classes found.
               </p>
             )}
             {userClasses.length > 8 && (
-              <span className="text-xs text-gray-500 dark:text-gray-400 self-center">
+              <span className="text-xs self-center" style={{ color: theme.colors.textSecondary }}>
                 ...and more
               </span>
             )}
           </div>
-        </Card>
+        </DashboardCard>
 
-        {/* Calendar Card - Kept Hardcoded */}
-        <Card title="Calendar" link="/calendar" className="md:col-span-2">
-          {/* Original styling */}
-          <div className="bg-blue-50 dark:bg-[#3a4b6b] text-blue-800 dark:text-white p-3 rounded-md">
-            {/* Updated placeholder date */}
-            <p>📅 Bio Quiz due May 2, 11:59 PM</p>
+        {/* Calendar Card */}
+        <DashboardCard title="Calendar" link="/calendar" className="md:col-span-2">
+          <div 
+            className="p-3 rounded-md"
+            style={{ 
+              backgroundColor: theme.colors.surfaceMuted, 
+              border: `1px solid ${theme.colors.border}` 
+            }}
+          >
+            <p style={{ color: theme.colors.textPrimary }}>
+              📅 Bio Quiz due May 2, 11:59 PM
+            </p>
           </div>
-        </Card>
+        </DashboardCard>
 
-        {/* Tasks Card - Updated with fetched data */}
-        <Card title="Tasks" link="/tasks" className="md:col-span-6">
+        {/* Tasks Card */}
+        <DashboardCard title="Tasks" link="/tasks" className="md:col-span-6">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {dashboardTasks.length > 0 ? (
               dashboardTasks.map((task) => (
                 <div
                   key={task._id}
-                  // Original styling
-                  className="bg-pink-100 dark:bg-[#5a3d4c] text-pink-800 dark:text-white p-3 rounded-md shadow-sm"
+                  className="p-3 rounded-md"
+                  style={{
+                    backgroundColor: theme.colors.surfaceMuted,
+                    border: `1px solid ${theme.colors.border}`,
+                    boxShadow: theme.shadows.card,
+                  }}
                 >
-                  <span className="font-medium">{task.title}</span> (
-                  {task.className})
+                  <span className="font-medium" style={{ color: theme.colors.textPrimary }}>
+                    {task.title}
+                  </span> ({task.className})
                   <br />
-                  <span className="text-xs">
-                    Due:{" "}
-                    {new Date(task.deadline).toLocaleDateString([], {
+                  <span className="text-xs" style={{ color: theme.colors.textSecondary }}>
+                    Due: {new Date(task.deadline).toLocaleDateString([], {
                       month: "short",
                       day: "numeric",
                     })}
@@ -432,14 +441,14 @@ const Dashboard = () => {
                 </div>
               ))
             ) : (
-              <p className="text-gray-400 dark:text-gray-500 sm:col-span-3 text-center py-4">
+              <p className="sm:col-span-3 text-center py-4" style={{ color: theme.colors.textSecondary }}>
                 No upcoming tasks found.
               </p>
             )}
           </div>
-        </Card>
+        </DashboardCard>
       </div>
-    </div>
+    </PageContainer>
   );
 };
 

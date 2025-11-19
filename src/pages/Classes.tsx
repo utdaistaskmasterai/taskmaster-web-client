@@ -4,6 +4,10 @@ import * as z from "zod";
 import { useEffect, useState } from "react";
 import { apiService } from "../services/apiService";
 import { X } from "lucide-react";
+import { PageContainer } from "../components/ui/PageContainer";
+import { Card } from "../components/ui/Card";
+import { Button } from "../components/ui/Button";
+import { theme } from "../constants/theme";
 
 // Interface for class data (using lowercase string)
 interface ClassData {
@@ -149,60 +153,107 @@ const Classes = () => {
 
   // --- Original JSX Structure and Styling (Unaltered) ---
 
-  // Loading State - Original Styling
+  // Loading State
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-screen">
-        {/* Original spinner */}
-        <div className="animate-spin rounded-full h-8 w-8 border-4 border-primary border-t-transparent"></div>
-      </div>
+      <PageContainer>
+        <div className="flex items-center justify-center h-screen">
+          <div 
+            className="animate-spin rounded-full h-8 w-8 border-4 border-t-transparent"
+            style={{ 
+              borderColor: theme.colors.accentPrimary,
+              borderTopColor: "transparent"
+            }}
+          />
+        </div>
+      </PageContainer>
     );
   }
 
-  // Error State - Original Styling (Displays only critical fetch errors now)
-  if (error && userClasses.length === 0 && !loading) { // Show full page error only if loading failed critically
-    return <div className="text-center text-destructive p-6">{error}</div>;
+  // Error State
+  if (error && userClasses.length === 0 && !loading) {
+    return (
+      <PageContainer>
+        <div className="text-center p-6" style={{ color: theme.colors.error }}>
+          {error}
+        </div>
+      </PageContainer>
+    );
   }
 
-  // Main component return - Original Structure & Styling
+  // Main component return
   return (
-    // Added relative positioning and min-height for better layout context
-    <div className="relative min-h-screen w-full text-gray-900 dark:text-white px-6 py-10">
-      {/* Toast Notification - Original Styling */}
+    <PageContainer>
+      {/* Toast Notification */}
       {toast.show && (
         <div
-          className={`fixed top-5 right-5 z-50 px-4 py-3 rounded-md shadow-lg flex items-center gap-3 ${
-            toast.type === "success"
-              ? "bg-primary/10 text-primary" // Original success style
-              : "bg-destructive/10 text-destructive" // Original error style
-          }`}
+          className="fixed top-5 right-5 z-50 px-4 py-3 rounded-lg shadow-lg flex items-center gap-3 border"
+          style={{
+            backgroundColor: toast.type === "success" 
+              ? `rgba(107, 107, 255, 0.1)` 
+              : `rgba(239, 68, 68, 0.1)`,
+            color: toast.type === "success" ? theme.colors.accentPrimary : theme.colors.error,
+            borderColor: toast.type === "success" 
+              ? `rgba(107, 107, 255, 0.3)` 
+              : `rgba(239, 68, 68, 0.3)`,
+            borderRadius: theme.borderRadius.card,
+          }}
         >
           <span>{toast.message}</span>
           <button
             onClick={() => setToast((prev) => ({ ...prev, show: false }))}
-            className="ml-auto text-xl font-bold hover:text-destructive/80 transition" // Original close button style
+            className="ml-auto text-xl font-bold transition"
+            style={{ 
+              color: toast.type === "success" ? theme.colors.accentPrimary : theme.colors.error 
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.opacity = "0.8";
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.opacity = "1";
+            }}
           >
             <X size={16} />
           </button>
         </div>
       )}
 
-      <div className="relative z-10 max-w-7xl mx-auto space-y-10">
-         {/* Display non-critical fetch errors here */}
-         {error && <div className="mb-4 p-3 bg-destructive/10 text-destructive rounded-md border border-destructive/30">{error}</div>}
+      <div className="relative z-10 space-y-6">
+         {error && (
+           <div 
+             className="mb-4 p-3 rounded-md"
+             style={{ 
+               backgroundColor: `rgba(239, 68, 68, 0.1)`,
+               color: theme.colors.error,
+               border: `1px solid rgba(239, 68, 68, 0.3)`
+             }}
+           >
+             {error}
+           </div>
+         )}
 
-        {/* Title - Original Styling */}
-        <h1 className="text-3xl font-bold text-emphasis">AI Syllabus Reader</h1>
+        <h1 className="text-3xl font-bold" style={{ color: theme.colors.textPrimary }}>
+          AI Syllabus Reader
+        </h1>
 
-        {/* Form - Original Structure & Styling */}
+        {/* Form */}
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <div className="bg-card text-card-foreground rounded-lg p-6 shadow-md border border-border">
-            <h2 className="text-xl font-bold mb-4 text-emphasis">Upload Syllabus</h2>
+          <Card title="Upload Syllabus">
             <label
               htmlFor="file"
-              className="relative border-2 border-dashed border-border rounded-lg p-6 text-center hover:border-primary transition cursor-pointer block bg-background"
+              className="relative border-2 border-dashed rounded-lg p-6 text-center transition cursor-pointer block"
+              style={{
+                borderColor: "#E3E4EC",
+                backgroundColor: "#FFFFFF",
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.borderColor = "#6B6BFF";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.borderColor = "#E3E4EC";
+              }}
             >
-              <p className="text-muted-foreground">
+              <p style={{ color: "#6C7080" }}>
                 Drag or click to select a file (PDF, DOCX)
               </p>
               <input
@@ -214,71 +265,80 @@ const Classes = () => {
               />
             </label>
             {errors.file && (
-              <p className="text-destructive text-sm mt-1">{errors.file.message}</p>
-            )}
-            {fileName && (
-              <p className="text-sm text-muted-foreground mt-2">
-                <strong>Selected File:</strong> {fileName}
+              <p className="text-sm mt-1" style={{ color: theme.colors.error }}>
+                {errors.file.message}
               </p>
             )}
-            <button
+            {fileName && (
+              <p className="text-sm mt-2" style={{ color: theme.colors.textSecondary }}>
+                <strong style={{ color: theme.colors.textPrimary }}>Selected File:</strong> {fileName}
+              </p>
+            )}
+            <Button
               type="submit"
-              className="mt-4 px-4 py-2 bg-primary text-primary-foreground rounded-md hover:bg-primary/90 transition disabled:opacity-50"
+              variant="primary"
+              className="mt-4"
               disabled={uploading}
             >
               {uploading ? "Uploading..." : "Submit"}
-            </button>
-          </div>
+            </Button>
+          </Card>
         </form>
 
-        {/* Classes Section - Original Structure & Styling */}
-        <h2 className="text-2xl font-bold text-emphasis">Classes</h2>
-        {userClasses.length === 0 && !loading && ( // Check loading state too
-          <p className="text-muted-foreground">
+        {/* Classes Section */}
+        <h2 className="text-2xl font-bold" style={{ color: theme.colors.textPrimary }}>
+          Classes
+        </h2>
+        {userClasses.length === 0 && !loading && (
+          <p style={{ color: theme.colors.textSecondary }}>
             No classes found. Upload a syllabus to get started.
           </p>
         )}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pb-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 pb-10">
           {userClasses.map((classItem) => (
-            <div
-              key={classItem._id}
-              className="bg-card border border-border rounded-lg shadow-md p-5 hover:shadow-lg transition duration-300 flex flex-col" // Added flex-col for potential future actions
-            >
-              <h3 className="text-lg font-semibold mb-2 text-emphasis">
+            <Card key={classItem._id} className="flex flex-col" hoverable>
+              <h3 className="text-lg font-semibold mb-2" style={{ color: theme.colors.textPrimary }}>
                 {classItem.name}
               </h3>
-              <p className="text-sm text-muted-foreground mb-1">
-                <strong>Professor:</strong> {classItem.professor}
+              <p className="text-sm mb-1" style={{ color: theme.colors.textSecondary }}>
+                <strong style={{ color: theme.colors.textPrimary }}>Professor:</strong> {classItem.professor}
               </p>
-              <p className="text-sm text-muted-foreground mb-1">
-                <strong>Location:</strong> {classItem.location || "N/A"} {/* Added fallback */}
+              <p className="text-sm mb-1" style={{ color: theme.colors.textSecondary }}>
+                <strong style={{ color: theme.colors.textPrimary }}>Location:</strong> {classItem.location || "N/A"}
               </p>
-              <p className="text-sm text-muted-foreground mb-1">
-                <strong>Timing:</strong> {classItem.timing || "N/A"} {/* Added fallback */}
+              <p className="text-sm mb-1" style={{ color: theme.colors.textSecondary }}>
+                <strong style={{ color: theme.colors.textPrimary }}>Timing:</strong> {classItem.timing || "N/A"}
               </p>
-              <p className="text-sm text-muted-foreground mb-1">
-                <strong>Topics:</strong>
+              <p className="text-sm mb-1" style={{ color: theme.colors.textSecondary }}>
+                <strong style={{ color: theme.colors.textPrimary }}>Topics:</strong>
               </p>
-              {/* Topics List Styling - Original Styling */}
-              <div className="border border-input rounded-md p-3 max-h-32 overflow-y-auto bg-muted mb-3"> {/* Added mb-3 */}
+              <div 
+                className="border rounded-lg p-3 max-h-32 overflow-y-auto mb-3"
+                style={{ 
+                  borderColor: theme.colors.border,
+                  backgroundColor: theme.colors.surfaceMuted
+                }}
+              >
                 {classItem.topics && classItem.topics.length > 0 ? (
-                     <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1">
-                        {classItem.topics.map((topic, index) => (
-                        <li key={index}>{topic}</li>
-                        ))}
-                    </ul>
-                 ) : (
-                     <p className="text-xs italic text-muted-foreground">No topics listed.</p>
-                 )}
+                  <ul className="list-disc list-inside text-sm space-y-1" style={{ color: theme.colors.textSecondary }}>
+                    {classItem.topics.map((topic, index) => (
+                      <li key={index}>{topic}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-xs italic" style={{ color: theme.colors.textSecondary }}>
+                    No topics listed.
+                  </p>
+                )}
               </div>
-              <p className="text-sm text-muted-foreground mt-auto"> {/* Use mt-auto to push grading policy down if needed */}
-                <strong>Grading Policy:</strong> {classItem.gradingPolicy || "N/A"} {/* Added fallback */}
+              <p className="text-sm mt-auto" style={{ color: theme.colors.textSecondary }}>
+                <strong style={{ color: theme.colors.textPrimary }}>Grading Policy:</strong> {classItem.gradingPolicy || "N/A"}
               </p>
-            </div>
+            </Card>
           ))}
         </div>
       </div>
-    </div>
+    </PageContainer>
   );
 };
 

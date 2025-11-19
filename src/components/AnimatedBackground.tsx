@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 
 const squareVariants = {
   float: {
-    opacity: [0, 0.3, 0],
+    opacity: [0, 0.08, 0], // Reduced from 0.3 to 0.08 (8% max opacity)
     transition: {
       duration: 6,
       repeat: Infinity,
@@ -15,21 +15,22 @@ const squareVariants = {
 const generateSquares = (count: number) => {
   const squares = [];
 
+  // Subtle, desaturated colors with reduced opacity
   const colorClasses = [
-    "bg-pink-400 dark:bg-pink-600",
-    "bg-yellow-300 dark:bg-yellow-500",
-    "bg-blue-400 dark:bg-blue-600",
-    "bg-purple-400 dark:bg-purple-600",
-    "bg-green-400 dark:bg-green-600",
-    "bg-red-400 dark:bg-red-600",
-    "bg-indigo-400 dark:bg-indigo-600",
-    "bg-rose-400 dark:bg-rose-600",
-    "bg-amber-400 dark:bg-amber-600",
-    "bg-teal-400 dark:bg-teal-600",
-    "bg-cyan-400 dark:bg-cyan-600",
-    "bg-lime-400 dark:bg-lime-600",
-    "bg-fuchsia-400 dark:bg-fuchsia-600",
-    "bg-orange-400 dark:bg-orange-600",
+    "bg-pink-300/60",
+    "bg-blue-300/60",
+    "bg-purple-300/60",
+    "bg-indigo-300/60",
+    "bg-violet-300/60",
+    "bg-rose-300/60",
+    "bg-teal-300/60",
+    "bg-cyan-300/60",
+    "bg-fuchsia-300/60",
+    "bg-sky-300/60",
+    "bg-blue-300/60",
+    "bg-indigo-300/60",
+    "bg-violet-300/60",
+    "bg-purple-300/60",
   ];
 
   for (let i = 0; i < count; i++) {
@@ -63,16 +64,8 @@ const AnimatedBackground = () => {
   return (
     <div className="fixed inset-0 -z-10 overflow-hidden">
       <motion.div
-        className="absolute inset-0 bg-gradient-to-r from-[#f0f4ff] via-[#fbeeff] to-[#f0f4ff] dark:from-[#1e1e2e] dark:via-[#2a2a3b] dark:to-[#1e1e2e]"
-        animate={{
-          backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"],
-        }}
-        transition={{
-          duration: 20,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
-        style={{ backgroundSize: "300% 300%" }}
+        className="absolute inset-0"
+        style={{ backgroundColor: "#F3F4FB" }}
       />
 
       {/* 14 colorful, gently fading floating squares */}

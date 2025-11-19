@@ -10,30 +10,35 @@
 @layer base {
   /* Define CSS Variables for Themes */
   :root, html.light {
-    /* Light Theme (Default) - Using Purple */
-    --background: 0 0% 100%;          /* white */
-    --foreground: 240 10% 3.9%;       /* near black */
-    --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
+    /* Modern Clean Dashboard Theme */
+    --background: 240 20% 97%;          /* #F3F4FB - very light lavender-gray */
+    --foreground: 216 13% 19%;          /* #2B2D33 - near-black text */
+    --card: 0 0% 100%;                  /* #FFFFFF */
+    --card-foreground: 216 13% 19%;     /* #2B2D33 */
     --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
-    --primary: 262 80% 58%;       /* Purple */
-    --primary-foreground: 0 0% 100%; /* White */
-    --secondary: 240 4.8% 95.9%;      /* light gray */
-    --secondary-foreground: 240 10% 3.9%;
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%; /* medium gray */
-    --accent: 262 80% 90%;        /* Lighter Purple for hover/accent */
-    --accent-foreground: 262 80% 30%; /* Darker purple text on accent */
+    --popover-foreground: 216 13% 19%;
+    --primary: 240 100% 73%;           /* #6B6BFF - soft cool purple */
+    --primary-foreground: 0 0% 100%;    /* White */
+    --primary-hover: 240 75% 67%;       /* #5A5AE3 */
+    --secondary: 240 20% 96%;           /* #F5F6FA - surface-muted */
+    --secondary-foreground: 216 13% 19%;
+    --muted: 240 20% 96%;               /* #F5F6FA */
+    --muted-foreground: 215 16% 47%;     /* #6C7080 - text-secondary */
+    --accent: 240 95% 95%;              /* #E8EAFF - active background */
+    --accent-foreground: 240 100% 73%;   /* #6B6BFF */
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 100%;
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
-    --ring: 262 80% 58%;         /* Purple focus ring */
-    --radius: 0.5rem;
+    --border: 227 15% 91%;              /* #E3E4EC */
+    --input: 227 15% 91%;               /* #E3E4EC */
+    --ring: 240 100% 73%;               /* #6B6BFF */
+    --radius: 0.5rem;                   /* 8px */
     --font-sans: "Roboto";
-    --shadow-soft: 0 4px 14px 0 rgba(0, 0, 0, 0.05);
-    --text-emphasis: hsl(var(--foreground)); /* Default emphasis to foreground */
+    --shadow-soft: 0px 2px 6px rgba(0, 0, 0, 0.06);
+    --shadow-card: 0px 2px 6px rgba(0, 0, 0, 0.06);
+    --text-primary: 216 13% 19%;        /* #2B2D33 */
+    --text-secondary: 215 16% 47%;      /* #6C7080 */
+    --text-emphasis: hsl(var(--foreground));
+    --sidebar-bg: 240 30% 98%;          /* #F8F9FC */
   }
 
   html.dark {
